@@ -15,7 +15,7 @@ Optional: set `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `SPOTIFY_REFRESH
 
 | Command | Description |
 | --- | --- |
-| `pnpm dev` | Dev server on http://localhost:3000 |
+| `pnpm dev` | Dev server on http://127.0.0.1:3000 (Spotify rejects `localhost` redirect URIs) |
 | `pnpm build` / `pnpm start` | Production build / run it |
 | `pnpm test` | Vitest |
 | `pnpm typecheck` | TypeScript |
