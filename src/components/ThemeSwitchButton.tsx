@@ -21,7 +21,7 @@ export function ThemeSwitchButton() {
 			{isHydrated && resolvedTheme ? (
 				<DarkModeSwitchIcon
 					key={resolvedTheme}
-					className="size-4 animate-blur-in fill-current"
+					className="size-4 fill-current"
 				/>
 			) : (
 				<span className="block size-4" />

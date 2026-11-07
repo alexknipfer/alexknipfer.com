@@ -16,7 +16,7 @@ export function NowPlaying() {
 	}
 
 	return (
-		<article className="flex w-64 animate-blur-in items-center gap-3 rounded-lg bg-surface-elevated/60 p-2 pr-3">
+		<article className="flex w-64 items-center gap-3 rounded-lg bg-surface-elevated/60 p-2 pr-3">
 			<div className="flex size-10 shrink-0 items-center justify-center">
 				{track ? (
 					<img

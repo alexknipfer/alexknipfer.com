@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import clsx from "clsx";
 
 import GitHubIcon from "#/assets/icons/github.svg?react";
-import { BlurIn } from "#/components/BlurIn";
 import { DividerRow } from "#/components/DividerRow";
 import { Marquee } from "#/components/Marquee";
 import { Reveal } from "#/components/Reveal";
@@ -51,7 +50,7 @@ function Home() {
 		<>
 			<section className="flex flex-col gap-16 py-18 sm:gap-y-24 sm:py-24 lg:py-32">
 				<div className="text-center">
-					<BlurIn delay={0.1} className="mb-4 flex justify-center">
+					<div className="mb-4 flex justify-center">
 						<img
 							src="/static/images/profile.jpeg"
 							width={72}
@@ -60,33 +59,33 @@ function Home() {
 							className="size-18 rounded-full object-cover ring ring-line ring-offset-3 ring-offset-surface"
 							fetchPriority="high"
 						/>
-					</BlurIn>
-					<BlurIn delay={0.1}>
+					</div>
+					<div>
 						<h1 className="mx-auto max-w-lg text-3xl font-bold text-pretty text-fg-highlighted text-shadow-md sm:text-4xl lg:text-5xl">
 							Alexander Knipfer
 						</h1>
-					</BlurIn>
-					<BlurIn delay={0.2}>
+					</div>
+					<div>
 						<h2 className="mt-4 font-sans text-base text-fg md:text-lg">
 							Full Stack Engineer at{" "}
 							<span className="font-semibold text-fg-highlighted">
 								Ascendum Solutions
 							</span>
 						</h2>
-					</BlurIn>
-					<BlurIn delay={0.3}>
+					</div>
+					<div>
 						<p className="mx-auto mt-6 max-w-xl text-balance text-fg-muted">
 							I&apos;m a developer, chess player, and a disc golfer. I am
 							located in Cincinnati and currently work for Ascendum Solutions as
 							a Full Stack Engineer.
 						</p>
-					</BlurIn>
+					</div>
 				</div>
 
 				<Marquee className="-mx-4 py-2 sm:-mx-6 lg:-mx-8">
 					{(copyIndex) =>
 						projects.map(({ name, link, img }, index) => (
-							<BlurIn key={link} delay={index * 0.1}>
+							<div key={link}>
 								<a
 									href={link}
 									target="_blank"
@@ -111,7 +110,7 @@ function Home() {
 										</span>
 									</span>
 								</a>
-							</BlurIn>
+							</div>
 						))
 					}
 				</Marquee>

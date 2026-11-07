@@ -125,8 +125,7 @@ Legacy CI also defined
 - Layout: `max-w-4xl` column with side borders (`sm:border-x`) in `__root.tsx`.
 - Nav: fixed floating pill (`max-w-xl`) that morphs into a full-width blurred bar after
   20px of scroll; separate mobile bar with collapsing, staggered menu.
-- Animations are CSS-only: `BlurIn` (mount: blur/scale/fade, staggered delays),
-  `Reveal` (IntersectionObserver fade-up, `data-reveal`; a `<noscript>` style un-hides it),
+- Animations are CSS-only: `Reveal` (IntersectionObserver fade-up, `data-reveal`; a `<noscript>` style un-hides it),
   `Marquee` (tilted project screenshots, pauses on hover), `.link-animation` (accent underline).
   All disabled under `prefers-reduced-motion`.
 - `DividerRow` renders the `label ──── value` list rows (projects, skills).
