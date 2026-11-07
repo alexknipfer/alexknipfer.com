@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { Heading } from "#/components/Heading";
 import { PageHeader } from "#/components/PageHeader";
-import { Reveal } from "#/components/Reveal";
 import { TimelineStep } from "#/components/TimelineStep";
 import { seo } from "#/lib/seo";
 
@@ -168,12 +167,12 @@ function Timeline() {
 						key={year}
 						className="grid gap-4 border-t border-line py-8 first:border-t-0 first:pt-0 sm:grid-cols-[6rem_1fr] sm:gap-8"
 					>
-						<Reveal className="sm:sticky sm:top-24 sm:self-start">
+						<div className="sm:sticky sm:top-24 sm:self-start">
 							<Heading level="h2">{year}</Heading>
-						</Reveal>
+						</div>
 						<ul className="flex flex-col gap-6">
-							{timelineItems.map((item, index) => (
-								<TimelineStep key={item.name} index={index} {...item} />
+							{timelineItems.map((item) => (
+								<TimelineStep key={item.name} {...item} />
 							))}
 						</ul>
 					</div>

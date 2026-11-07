@@ -97,20 +97,6 @@
 	}
 }
 
-/* Scroll-triggered fade-up, toggled by src/components/Reveal.tsx */
-[data-reveal] {
-	opacity: 0;
-	transform: translateY(20px);
-	transition:
-		opacity 0.5s ease-out,
-		transform 0.5s ease-out;
-}
-
-[data-reveal="visible"] {
-	opacity: 1;
-	transform: none;
-}
-
 /* Accent underline that draws in from the left on hover */
 .link-animation {
 	background-image:

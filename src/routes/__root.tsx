@@ -68,11 +68,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<HeadContent />
 			</head>
 			<body className="min-h-screen bg-surface font-sans text-fg antialiased">
-				<noscript>
-					<style>
-						{"[data-reveal]{opacity:1!important;transform:none!important}"}
-					</style>
-				</noscript>
 				<ThemeProvider>
 					<Nav />
 					<div className="isolate mx-auto flex min-h-screen w-full max-w-4xl flex-col border-line px-4 pt-14 sm:border-x sm:px-6 lg:px-8">

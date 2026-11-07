@@ -4,7 +4,6 @@ import clsx from "clsx";
 import GitHubIcon from "#/assets/icons/github.svg?react";
 import { DividerRow } from "#/components/DividerRow";
 import { Marquee } from "#/components/Marquee";
-import { Reveal } from "#/components/Reveal";
 import { SectionHeader } from "#/components/SectionHeader";
 import { TechnicalSkills } from "#/components/TechnicalSkills";
 import { seo } from "#/lib/seo";
@@ -120,9 +119,9 @@ function Home() {
 				<div className="flex min-w-0 flex-col gap-4">
 					<SectionHeader title="Projects" />
 					<ul className="flex flex-col gap-2">
-						{projects.map(({ name, link }, index) => (
+						{projects.map(({ name, link }) => (
 							<li key={link}>
-								<Reveal delay={0.2 + 0.1 * index}>
+								<div>
 									<a
 										href={link}
 										target="_blank"
@@ -142,11 +141,11 @@ function Home() {
 											}
 										/>
 									</a>
-								</Reveal>
+								</div>
 							</li>
 						))}
 					</ul>
-					<Reveal delay={0.2 + 0.1 * projects.length}>
+					<div>
 						<a
 							href="https://github.com/alexknipfer"
 							target="_blank"
@@ -169,7 +168,7 @@ function Home() {
 								→
 							</span>
 						</a>
-					</Reveal>
+					</div>
 				</div>
 
 				<div className="flex min-w-0 flex-col gap-4">

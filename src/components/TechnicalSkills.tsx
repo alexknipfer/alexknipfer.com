@@ -5,7 +5,6 @@ import NextIcon from "#/assets/icons/nextjs.svg?react";
 import NodeIcon from "#/assets/icons/nodejs.svg?react";
 import ReactIcon from "#/assets/icons/react.svg?react";
 import { DividerRow } from "#/components/DividerRow";
-import { Reveal } from "#/components/Reveal";
 
 const technicalSkills = [
 	{ name: "TypeScript & JavaScript", icon: JavaScriptIcon },
@@ -19,9 +18,9 @@ const technicalSkills = [
 export function TechnicalSkills() {
 	return (
 		<ul className="flex flex-col gap-2">
-			{technicalSkills.map(({ icon: Icon, name }, index) => (
+			{technicalSkills.map(({ icon: Icon, name }) => (
 				<li key={name} className="group">
-					<Reveal delay={0.4 + 0.1 * index}>
+					<div>
 						<DividerRow
 							start={name}
 							end={
@@ -33,7 +32,7 @@ export function TechnicalSkills() {
 								/>
 							}
 						/>
-					</Reveal>
+					</div>
 				</li>
 			))}
 		</ul>
