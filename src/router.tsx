@@ -7,10 +7,6 @@ export function getRouter() {
 	// One QueryClient per router so server requests never share cached data.
 	const queryClient = new QueryClient();
 
-	// No `scrollRestoration`: the site is a single route with hash anchors, so it
-	// only restored the offset on reload — animating it because of the global
-	// `scroll-behavior: smooth`. The browser's native reload restore is the
-	// quieter default, and hash navigation still works on its own.
 	const router = createTanStackRouter({
 		routeTree,
 		context: { queryClient },
