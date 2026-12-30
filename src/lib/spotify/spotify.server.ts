@@ -1,3 +1,4 @@
+import { env } from "#/env/env.server";
 import { SpotifyAuth } from "#/lib/spotify-auth.server";
 import type { SpotifyNowPlayingResponse } from "#/types/spotify";
 
@@ -15,6 +16,17 @@ export interface NowPlaying {
 }
 
 export async function createSpotifyApiClient() {
+	// The footer widget is optional: without credentials, report that nothing is playing.
+	if (
+		!env.SPOTIFY_CLIENT_ID ||
+		!env.SPOTIFY_CLIENT_SECRET ||
+		!env.SPOTIFY_REFRESH_TOKEN
+	) {
+		return {
+			getCurrentlyPlaying: async (): Promise<NowPlaying | null> => null,
+		};
+	}
+
 	const { access_token } = await SpotifyAuth.getAccessToken();
 
 	function spotifyFetch(path: string) {

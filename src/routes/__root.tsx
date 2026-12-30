@@ -27,6 +27,9 @@ export const Route = createRootRouteWithContext<{
 			},
 			{ name: "msapplication-TileColor", content: "#da532c" },
 			{ name: "theme-color", content: "#18181b" },
+			// The site ships its own light/dark themes; stop Dark Reader (and similar
+			// extensions) from re-coloring it on top.
+			{ name: "darkreader-lock" },
 		],
 		links: [
 			{ rel: "stylesheet", href: appCss },
