@@ -4,15 +4,23 @@ import type { SpotifyTokenResponse } from "#/types/spotify";
 const TOKEN_ENDPOINT = "https://accounts.spotify.com/api/token";
 
 async function getAccessToken() {
+	const clientId = env.SPOTIFY_CLIENT_ID;
+	const clientSecret = env.SPOTIFY_CLIENT_SECRET;
+	const refreshToken = env.SPOTIFY_REFRESH_TOKEN;
+
+	if (!clientId || !clientSecret || !refreshToken) {
+		throw new Error("Spotify credentials are not configured.");
+	}
+
 	const response = await fetch(TOKEN_ENDPOINT, {
 		method: "POST",
 		headers: {
-			Authorization: `Basic ${Buffer.from(`${env.SPOTIFY_CLIENT_ID}:${env.SPOTIFY_CLIENT_SECRET}`).toString("base64")}`,
+			Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`,
 			"Content-Type": "application/x-www-form-urlencoded",
 		},
 		body: new URLSearchParams({
 			grant_type: "refresh_token",
-			refresh_token: env.SPOTIFY_REFRESH_TOKEN,
+			refresh_token: refreshToken,
 		}),
 	});
 
