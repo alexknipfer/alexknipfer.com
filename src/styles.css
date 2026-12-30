@@ -11,27 +11,27 @@
 
 /* Semantic palette; values swap in `.dark` below. */
 :root {
-	--surface: #fff;
-	--surface-muted: var(--color-neutral-50);
-	--surface-elevated: var(--color-neutral-100);
-	--fg: var(--color-neutral-700);
-	--fg-muted: var(--color-neutral-500);
-	--fg-dimmed: var(--color-neutral-400);
-	--fg-highlighted: var(--color-neutral-900);
-	--line: var(--color-neutral-200);
-	--line-accented: var(--color-neutral-300);
+	--surface: #faf9f7;
+	--surface-muted: #f3f1ec;
+	--surface-elevated: #eae6de;
+	--fg: #38342e;
+	--fg-muted: #6f6a61;
+	--fg-dimmed: #9b958a;
+	--fg-highlighted: #1c1a17;
+	--line: #e3ded5;
+	--line-accented: #cfc8bb;
 }
 
 .dark {
-	--surface: var(--color-neutral-900);
-	--surface-muted: var(--color-neutral-800);
-	--surface-elevated: var(--color-neutral-800);
-	--fg: var(--color-neutral-200);
-	--fg-muted: var(--color-neutral-400);
-	--fg-dimmed: var(--color-neutral-500);
-	--fg-highlighted: #fff;
-	--line: var(--color-neutral-800);
-	--line-accented: var(--color-neutral-700);
+	--surface: #171614;
+	--surface-muted: #1e1c19;
+	--surface-elevated: #26231f;
+	--fg: #d9d4cb;
+	--fg-muted: #a09a90;
+	--fg-dimmed: #746e64;
+	--fg-highlighted: #faf8f4;
+	--line: #2b2823;
+	--line-accented: #3d3831;
 }
 
 @theme inline {
@@ -77,6 +77,12 @@
 		overflow-y: scroll;
 	}
 
+	@media (prefers-reduced-motion: no-preference) {
+		html {
+			scroll-behavior: smooth;
+		}
+	}
+
 	h1,
 	h2,
 	h3,
@@ -95,6 +101,17 @@
 		max-width: 100%;
 		height: auto;
 	}
+}
+
+/* Small-caps editorial label: eyebrows, section indices, ticker items, meta rows. */
+@utility text-label {
+	font-family: var(--font-sans);
+	font-size: 0.6875rem;
+	line-height: 1.35;
+	font-weight: 500;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--color-fg-muted);
 }
 
 /* Accent underline that draws in from the left on hover */

@@ -1,10 +1,9 @@
-import { Link } from "@tanstack/react-router";
 import clsx from "clsx";
 import { useEffect, useState } from "react";
 
 import { MenuIcon } from "#/components/MenuIcon";
 import { ThemeSwitchButton } from "#/components/ThemeSwitchButton";
-import { navItems } from "#/lib/site";
+import { navLinks } from "#/lib/site";
 import { useDisclosure } from "#/lib/useDisclosure";
 
 const SCROLL_THRESHOLD = 20;
@@ -24,7 +23,7 @@ function useScrollY() {
 
 function Logo() {
 	return (
-		<Link to="/" aria-label="Home" className="block shrink-0">
+		<a href="#top" aria-label="Back to top" className="block shrink-0">
 			<img
 				src="/static/images/profile.jpeg"
 				width={32}
@@ -32,7 +31,32 @@ function Logo() {
 				alt=""
 				className="size-8 rounded-full ring ring-line"
 			/>
-		</Link>
+		</a>
+	);
+}
+
+function NavLink({
+	id,
+	label,
+	onNavigate,
+	className,
+}: {
+	id: string;
+	label: string;
+	onNavigate?: () => void;
+	className?: string;
+}) {
+	return (
+		<a
+			href={`#${id}`}
+			onClick={onNavigate}
+			className={clsx(
+				"block text-sm font-medium text-fg-muted transition-colors duration-300 hover:text-fg-highlighted",
+				className,
+			)}
+		>
+			{label}
+		</a>
 	);
 }
 
@@ -56,22 +80,16 @@ export function Nav() {
 						className={clsx(
 							"relative mx-auto border border-line transition-all duration-500 backface-hidden",
 							isScrolled
-								? "max-w-4xl rounded-b-xl bg-neutral-50/60 px-4 py-3 shadow-xl backdrop-blur-sm dark:bg-neutral-900/60"
+								? "max-w-4xl rounded-b-xl bg-surface/80 px-4 py-3 shadow-xl backdrop-blur-sm"
 								: "max-w-xl rounded-xl px-2 py-2",
 						)}
 					>
 						<div className="flex items-center justify-between">
 							<Logo />
 							<ul className="flex items-center">
-								{navItems.map(({ path, name }) => (
-									<li key={path}>
-										<Link
-											to={path}
-											activeOptions={{ exact: true }}
-											className="block px-2.5 py-1.5 text-sm font-medium text-fg-muted transition-colors duration-300 hover:text-fg-highlighted hover:underline data-[status=active]:text-fg-highlighted"
-										>
-											{name}
-										</Link>
+								{navLinks.map(({ id, label }) => (
+									<li key={id}>
+										<NavLink id={id} label={label} className="px-2.5 py-1.5" />
 									</li>
 								))}
 							</ul>
@@ -117,9 +135,9 @@ function MobileNav() {
 						isOpen ? "max-h-75" : "max-h-0",
 					)}
 				>
-					{navItems.map(({ path, name }, index) => (
+					{navLinks.map(({ id, label }, index) => (
 						<li
-							key={path}
+							key={id}
 							className={clsx(
 								"transition duration-300 ease-out",
 								isOpen
@@ -128,14 +146,12 @@ function MobileNav() {
 							)}
 							style={{ transitionDelay: isOpen ? `${index * 0.05}s` : "0s" }}
 						>
-							<Link
-								to={path}
-								onClick={onClose}
-								activeOptions={{ exact: true }}
-								className="block py-2.5 text-sm font-medium text-fg-muted transition-colors hover:text-fg-highlighted data-[status=active]:text-fg-highlighted"
-							>
-								{name}
-							</Link>
+							<NavLink
+								id={id}
+								label={label}
+								onNavigate={onClose}
+								className="py-2.5"
+							/>
 						</li>
 					))}
 					<li aria-hidden="true" className="h-2" />

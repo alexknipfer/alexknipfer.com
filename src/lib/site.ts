@@ -1,7 +1,7 @@
 export const SITE_URL = "https://alexknipfer.com";
 
-export const navItems = [
-	{ path: "/", name: "Home" },
-	{ path: "/timeline", name: "Timeline" },
-	{ path: "/experience", name: "Experience" },
+/** In-page sections. The nav and mobile menu render these as anchors. */
+export const navLinks = [
+	{ id: "github", label: "GitHub" },
+	{ id: "experience", label: "Experience" },
 ] as const;
