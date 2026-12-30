@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 
 import { Footer } from "#/components/Footer";
 import { Nav } from "#/components/Nav";
@@ -79,6 +80,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					</div>
 				</ThemeProvider>
 				<Analytics />
+				<SpeedInsights />
 				<TanStackDevtools
 					config={{ position: "bottom-right" }}
 					plugins={[
