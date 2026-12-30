@@ -63,7 +63,7 @@ src/
   components/
     GitHubActivity/      stats ticker + active repo rows (useGitHubActivity + queryOptions)
     NowPlaying/          footer "currently playing" widget
-    ExperienceDetails.tsx  collapsible <details> row for jobs/education
+    ExperienceRow.tsx     static row for jobs/education
   lib/
     experience.ts        job + education data rendered on the home page
     github/              GitHub API client (github.server.ts), server fn, pure transforms
@@ -157,7 +157,7 @@ Legacy CI also defined
 - Nav: fixed floating pill (`max-w-xl`) that morphs into a full-width blurred bar after 20px of
   scroll; separate mobile bar with collapsing, staggered menu. Links are in-page anchors from
   `src/lib/site.ts`.
-- Animations are CSS-only (`.link-animation` underline, ticker, 1px card lift, `+` → `×` on
-  `<details>`); all disabled under `prefers-reduced-motion`.
+- Animations are CSS-only (`.link-animation` underline, ticker, 1px card lift); all disabled
+  under `prefers-reduced-motion`.
 - `<meta name="darkreader-lock">` in `__root.tsx` stops Dark Reader from re-coloring the site's
   own themes.

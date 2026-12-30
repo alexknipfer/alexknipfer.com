@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ExperienceDetails } from "#/components/ExperienceDetails";
+import { ExperienceRow } from "#/components/ExperienceRow";
 import { ActiveRepos } from "#/components/GitHubActivity/ActiveRepos";
 import { GitHubStatsTicker } from "#/components/GitHubActivity/GitHubStatsTicker";
 import { SectionHeader } from "#/components/SectionHeader";
@@ -112,17 +112,13 @@ function Experience() {
 			<SectionHeader
 				index="02"
 				title="Experience"
-				description="Nine years of building software, currently at Ascendum. Open a row for the details."
+				description="Nine years of building software, currently at Ascendum."
 			/>
 			<div className="mt-6 flex flex-col">
-				{jobItems.map((job, index) => (
-					<ExperienceDetails
-						key={job.organizationName}
-						{...job}
-						defaultOpen={index === 0}
-					/>
+				{jobItems.map((job) => (
+					<ExperienceRow key={job.organizationName} {...job} />
 				))}
-				<ExperienceDetails {...educationDetails} />
+				<ExperienceRow {...educationDetails} />
 			</div>
 		</section>
 	);
