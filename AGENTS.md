@@ -134,7 +134,9 @@ Legacy CI also defined
 - Vercel: `vercel.json` sets `"framework": "tanstack-start"`; Nitro builds to `.output`.
   Set the Spotify and GitHub env vars in the Vercel project.
 - Other Node hosts: `pnpm build && pnpm start`.
-- Vercel Analytics via `<Analytics />` from `@vercel/analytics/react` in the root shell.
+- Vercel Analytics via `<Analytics />` from `@vercel/analytics/react` and Web Vitals via
+  `<SpeedInsights />` from `@vercel/speed-insights/react`, both in the root shell. Both
+  self-inject their scripts; no `_vercel/*` route is needed.
 
 ## Design system (single page, editorial layout inspired by stripe.dev)
 
