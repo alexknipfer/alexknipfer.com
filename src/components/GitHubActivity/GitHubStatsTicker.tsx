@@ -1,3 +1,4 @@
+import { AsyncBoundary } from "#/components/AsyncBoundary";
 import { useGitHubActivity } from "#/components/GitHubActivity/useGitHubActivity";
 import { Marquee } from "#/components/Marquee";
 import { formatCompactCount, formatRelativeTime } from "#/lib/github/transform";
@@ -47,7 +48,12 @@ function buildTickerItems(activity: GitHubActivity): string[] {
 function TickerItem({ children }: { children: React.ReactNode }) {
 	return (
 		<span className="flex items-center gap-3">
-			<span className="text-label text-fg">{children}</span>
+			{/* Relative timestamps are rendered from the server clock and re-read
+			    from the browser clock on hydration, so the text can differ by a
+			    minute. Keep the server text rather than warning about it. */}
+			<span suppressHydrationWarning className="text-label text-fg">
+				{children}
+			</span>
 			<span aria-hidden="true" className="size-1 rounded-full bg-primary" />
 		</span>
 	);
@@ -61,35 +67,34 @@ function TickerShell({ children }: { children: React.ReactNode }) {
 	);
 }
 
-export function GitHubStatsTicker() {
-	const { activity, isLoading, isError } = useGitHubActivity();
+function PendingTicker() {
+	return (
+		<TickerShell>
+			<p className="text-label px-1">syncing github activity…</p>
+		</TickerShell>
+	);
+}
 
-	if (isLoading) {
-		return (
-			<TickerShell>
-				<p className="text-label px-1">syncing github activity…</p>
-			</TickerShell>
-		);
-	}
+function UnavailableTicker() {
+	return (
+		<TickerShell>
+			<p className="text-label px-1">
+				live github stats unavailable —{" "}
+				<a
+					href="https://github.com/alexknipfer"
+					target="_blank"
+					rel="noopener noreferrer"
+					className="link-animation text-fg-highlighted"
+				>
+					view profile
+				</a>
+			</p>
+		</TickerShell>
+	);
+}
 
-	if (isError || !activity) {
-		return (
-			<TickerShell>
-				<p className="text-label px-1">
-					live github stats unavailable —{" "}
-					<a
-						href="https://github.com/alexknipfer"
-						target="_blank"
-						rel="noopener noreferrer"
-						className="link-animation text-fg-highlighted"
-					>
-						view profile
-					</a>
-				</p>
-			</TickerShell>
-		);
-	}
-
+function Ticker() {
+	const { data: activity } = useGitHubActivity();
 	const items = buildTickerItems(activity);
 
 	if (items.length === 0) {
@@ -102,5 +107,16 @@ export function GitHubStatsTicker() {
 				{() => items.map((item) => <TickerItem key={item}>{item}</TickerItem>)}
 			</Marquee>
 		</TickerShell>
+	);
+}
+
+export function GitHubStatsTicker() {
+	return (
+		<AsyncBoundary
+			fallback={<PendingTicker />}
+			errorFallback={<UnavailableTicker />}
+		>
+			<Ticker />
+		</AsyncBoundary>
 	);
 }

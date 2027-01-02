@@ -1,3 +1,4 @@
+import { AsyncBoundary } from "#/components/AsyncBoundary";
 import { useGitHubActivity } from "#/components/GitHubActivity/useGitHubActivity";
 import { formatRelativeTime } from "#/lib/github/transform";
 import type { ActiveRepo } from "#/types/github";
@@ -35,7 +36,13 @@ function RepoRow({ repo }: { repo: ActiveRepo }) {
 							{repo.language}
 						</span>
 					)}
-					{pushed && <span className="text-label tabular-nums">{pushed}</span>}
+					{pushed && (
+						// Formatted from the server clock during SSR and from the browser
+						// clock on hydration, so the minute can legitimately differ.
+						<span suppressHydrationWarning className="text-label tabular-nums">
+							{pushed}
+						</span>
+					)}
 					{repo.homepage && (
 						<a
 							href={repo.homepage}
@@ -52,47 +59,50 @@ function RepoRow({ repo }: { repo: ActiveRepo }) {
 	);
 }
 
-export function ActiveRepos() {
-	const { activity, isLoading, isError } = useGitHubActivity();
-
-	if (isLoading) {
-		return (
-			<div aria-hidden="true" className="flex flex-col gap-4">
-				{[0, 1, 2, 3].map((row) => (
-					<div
-						key={row}
-						className="flex items-center justify-between gap-4 border-t border-line pt-4 first:border-t-0 first:pt-0"
-					>
-						<div
-							className="h-3 rounded-sm bg-surface-elevated"
-							style={{ width: `${45 + row * 7}%` }}
-						/>
-						<div className="h-3 w-16 rounded-sm bg-surface-elevated" />
-					</div>
-				))}
-			</div>
-		);
-	}
-
-	const repos = activity?.activeRepos ?? [];
-
-	if (isError || repos.length === 0) {
-		return (
-			<div className="rounded-lg border border-line bg-surface-muted/50 p-5">
-				<p className="text-sm text-fg">
-					I&apos;m always tinkering with something. The live activity feed is
-					taking a break right now, but the repositories are still there.
-				</p>
-				<a
-					href={GITHUB_PROFILE}
-					target="_blank"
-					rel="noopener noreferrer"
-					className="text-label link-animation mt-3 inline-block text-fg-highlighted"
+function PendingRepos() {
+	return (
+		<div aria-hidden="true" className="flex flex-col gap-4">
+			{[0, 1, 2, 3].map((row) => (
+				<div
+					key={row}
+					className="flex items-center justify-between gap-4 border-t border-line pt-4 first:border-t-0 first:pt-0"
 				>
-					github.com/alexknipfer ↗
-				</a>
-			</div>
-		);
+					<div
+						className="h-3 rounded-sm bg-surface-elevated"
+						style={{ width: `${45 + row * 7}%` }}
+					/>
+					<div className="h-3 w-16 rounded-sm bg-surface-elevated" />
+				</div>
+			))}
+		</div>
+	);
+}
+
+function UnavailableRepos() {
+	return (
+		<div className="rounded-lg border border-line bg-surface-muted/50 p-5">
+			<p className="text-sm text-fg">
+				I&apos;m always tinkering with something. The live activity feed is
+				taking a break right now, but the repositories are still there.
+			</p>
+			<a
+				href={GITHUB_PROFILE}
+				target="_blank"
+				rel="noopener noreferrer"
+				className="text-label link-animation mt-3 inline-block text-fg-highlighted"
+			>
+				github.com/alexknipfer ↗
+			</a>
+		</div>
+	);
+}
+
+function RepoList() {
+	const { data: activity } = useGitHubActivity();
+	const repos = activity.activeRepos;
+
+	if (repos.length === 0) {
+		return <UnavailableRepos />;
 	}
 
 	return (
@@ -101,5 +111,16 @@ export function ActiveRepos() {
 				<RepoRow key={repo.name} repo={repo} />
 			))}
 		</ul>
+	);
+}
+
+export function ActiveRepos() {
+	return (
+		<AsyncBoundary
+			fallback={<PendingRepos />}
+			errorFallback={<UnavailableRepos />}
+		>
+			<RepoList />
+		</AsyncBoundary>
 	);
 }

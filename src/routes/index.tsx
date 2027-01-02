@@ -1,7 +1,9 @@
+import { noop } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { ExperienceRow } from "#/components/ExperienceRow";
 import { ActiveRepos } from "#/components/GitHubActivity/ActiveRepos";
 import { GitHubStatsTicker } from "#/components/GitHubActivity/GitHubStatsTicker";
+import { gitHubActivityQueryOptions } from "#/components/GitHubActivity/useGitHubActivity";
 import { SectionHeader } from "#/components/SectionHeader";
 import { educationDetails, jobItems } from "#/lib/experience";
 import { seo } from "#/lib/seo";
@@ -13,6 +15,12 @@ export const Route = createFileRoute("/")({
 			description:
 				"Full stack engineer in Cincinnati. Live GitHub activity and where I've worked.",
 		}),
+	loader: ({ context }) => {
+		// Kick off the GitHub read during the server render without awaiting it, so
+		// the shell flushes and the query streams into its own suspense boundary.
+		// A rejected fetch is rendered by the boundary fallback, never the route.
+		void context.queryClient.query(gitHubActivityQueryOptions).catch(noop);
+	},
 	component: Home,
 });
 
