@@ -1,23 +1,16 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
-import type { QueryClient } from "@tanstack/react-query";
-import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
-import {
-	createRootRouteWithContext,
-	HeadContent,
-	Scripts,
-} from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 
 import { Footer } from "#/components/Footer";
 import { Nav } from "#/components/Nav";
+import { getNowPlaying } from "#/lib/spotify/spotify.functions";
 import { THEME_INIT_SCRIPT, ThemeProvider } from "#/lib/theme";
 import appCss from "../styles.css?url";
 
-export const Route = createRootRouteWithContext<{
-	queryClient: QueryClient;
-}>()({
+export const Route = createRootRoute({
 	head: () => ({
 		meta: [
 			{ charSet: "utf-8" },
@@ -61,9 +54,16 @@ export const Route = createRootRouteWithContext<{
 		],
 	}),
 	shellComponent: RootDocument,
+	loader: () => ({
+		// Not awaited: the footer renders its own placeholder while this resolves.
+		// Failures fall back to "Not currently playing", as when Spotify is unconfigured.
+		nowPlaying: getNowPlaying().catch(() => null),
+	}),
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+	const { nowPlaying } = Route.useLoaderData();
+
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<head>
@@ -76,7 +76,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					<Nav />
 					<div className="isolate mx-auto flex min-h-screen w-full max-w-4xl flex-col border-line px-4 pt-14 sm:border-x sm:px-6 lg:px-8">
 						<main className="flex-1 pb-16 sm:pb-24">{children}</main>
-						<Footer />
+						<Footer nowPlaying={nowPlaying} />
 					</div>
 				</ThemeProvider>
 				<Analytics />
@@ -87,10 +87,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 						{
 							name: "Tanstack Router",
 							render: <TanStackRouterDevtoolsPanel />,
-						},
-						{
-							name: "Tanstack Query",
-							render: <ReactQueryDevtoolsPanel />,
 						},
 					]}
 				/>

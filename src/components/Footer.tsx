@@ -4,6 +4,7 @@ import InstagramIcon from "#/assets/icons/instagram.svg?react";
 import LinkedInIcon from "#/assets/icons/linkedin.svg?react";
 import TwitterIcon from "#/assets/icons/twitter.svg?react";
 import { NowPlaying } from "#/components/NowPlaying";
+import type { NowPlaying as NowPlayingTrack } from "#/types/spotify";
 
 const socialAccounts = [
 	{
@@ -33,10 +34,14 @@ const socialAccounts = [
 	},
 ];
 
-export function Footer() {
+export function Footer({
+	nowPlaying,
+}: {
+	nowPlaying: Promise<NowPlayingTrack | null>;
+}) {
 	return (
 		<footer className="-mx-4 flex flex-col items-center gap-4 border-t border-line px-4 py-8 sm:-mx-6 sm:px-6 lg:-mx-8 lg:flex-row lg:justify-between lg:px-8 lg:py-4">
-			<NowPlaying />
+			<NowPlaying track={nowPlaying} />
 			<div className="flex items-center gap-1">
 				{socialAccounts.map(({ link, icon: Icon, label }) => (
 					<a

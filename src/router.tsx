@@ -1,22 +1,11 @@
-import { QueryClient } from "@tanstack/react-query";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
-import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
-	// One QueryClient per router so server requests never share cached data.
-	const queryClient = new QueryClient();
-
-	const router = createTanStackRouter({
+	return createTanStackRouter({
 		routeTree,
-		context: { queryClient },
 		defaultPreload: "intent",
-		defaultPreloadStaleTime: 0,
 	});
-
-	setupRouterSsrQueryIntegration({ router, queryClient });
-
-	return router;
 }
 
 declare module "@tanstack/react-router" {

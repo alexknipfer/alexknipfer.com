@@ -1,7 +1,7 @@
-import { AsyncBoundary } from "#/components/AsyncBoundary";
-import { useGitHubActivity } from "#/components/GitHubActivity/useGitHubActivity";
+import { Await } from "@tanstack/react-router";
+import { ErrorBoundary } from "#/components/ErrorBoundary";
 import { formatRelativeTime } from "#/lib/github/transform";
-import type { ActiveRepo } from "#/types/github";
+import type { ActiveRepo, GitHubActivity } from "#/types/github";
 
 const GITHUB_PROFILE = "https://github.com/alexknipfer";
 
@@ -97,8 +97,7 @@ function UnavailableRepos() {
 	);
 }
 
-function RepoList() {
-	const { data: activity } = useGitHubActivity();
+function RepoList({ activity }: { activity: GitHubActivity }) {
 	const repos = activity.activeRepos;
 
 	if (repos.length === 0) {
@@ -114,13 +113,16 @@ function RepoList() {
 	);
 }
 
-export function ActiveRepos() {
+export function ActiveRepos({
+	activity,
+}: {
+	activity: Promise<GitHubActivity>;
+}) {
 	return (
-		<AsyncBoundary
-			fallback={<PendingRepos />}
-			errorFallback={<UnavailableRepos />}
-		>
-			<RepoList />
-		</AsyncBoundary>
+		<ErrorBoundary fallback={<UnavailableRepos />}>
+			<Await promise={activity} fallback={<PendingRepos />}>
+				{(activity) => <RepoList activity={activity} />}
+			</Await>
+		</ErrorBoundary>
 	);
 }

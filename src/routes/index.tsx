@@ -1,12 +1,12 @@
-import { noop } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { ExperienceRow } from "#/components/ExperienceRow";
 import { ActiveRepos } from "#/components/GitHubActivity/ActiveRepos";
 import { GitHubStatsTicker } from "#/components/GitHubActivity/GitHubStatsTicker";
-import { gitHubActivityQueryOptions } from "#/components/GitHubActivity/useGitHubActivity";
 import { SectionHeader } from "#/components/SectionHeader";
 import { educationDetails, jobItems } from "#/lib/experience";
+import { getGitHubActivity } from "#/lib/github/github.functions";
 import { seo } from "#/lib/seo";
+import type { GitHubActivity } from "#/types/github";
 
 export const Route = createFileRoute("/")({
 	head: () =>
@@ -15,12 +15,11 @@ export const Route = createFileRoute("/")({
 			description:
 				"Full stack engineer in Cincinnati. Live GitHub activity and where I've worked.",
 		}),
-	loader: ({ context }) => {
-		// Kick off the GitHub read during the server render without awaiting it, so
-		// the shell flushes and the query streams into its own suspense boundary.
-		// A rejected fetch is rendered by the boundary fallback, never the route.
-		void context.queryClient.query(gitHubActivityQueryOptions).catch(noop);
-	},
+	loader: () => ({
+		// Not awaited: both consumers render their own placeholder while this
+		// resolves, so the shell flushes first and the data streams in.
+		githubActivity: getGitHubActivity(),
+	}),
 	component: Home,
 });
 
@@ -84,7 +83,7 @@ function Hero() {
 	);
 }
 
-function GitHub() {
+function GitHub({ activity }: { activity: Promise<GitHubActivity> }) {
 	return (
 		<section
 			id="github"
@@ -105,7 +104,7 @@ function GitHub() {
 				}
 			/>
 			<div className="mt-8">
-				<ActiveRepos />
+				<ActiveRepos activity={activity} />
 			</div>
 		</section>
 	);
@@ -133,11 +132,13 @@ function Experience() {
 }
 
 function Home() {
+	const { githubActivity } = Route.useLoaderData();
+
 	return (
 		<>
 			<Hero />
-			<GitHubStatsTicker />
-			<GitHub />
+			<GitHubStatsTicker activity={githubActivity} />
+			<GitHub activity={githubActivity} />
 			<Experience />
 		</>
 	);

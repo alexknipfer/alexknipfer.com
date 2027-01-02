@@ -1,20 +1,20 @@
-import { useNowPlaying } from "#/components/NowPlaying/useNowPlaying";
+import { Await } from "@tanstack/react-router";
+import { ErrorBoundary } from "#/components/ErrorBoundary";
+import type { NowPlaying as NowPlayingTrack } from "#/types/spotify";
 
-export function NowPlaying() {
-	const { track, isLoading } = useNowPlaying();
-
-	if (isLoading) {
-		return (
-			<div className="flex w-64 animate-pulse items-center gap-3 rounded-lg bg-surface-elevated/60 p-2">
-				<div className="size-10 shrink-0 rounded-md bg-line" />
-				<div className="flex-1 space-y-2">
-					<div className="h-3 w-2/5 rounded-sm bg-line" />
-					<div className="h-3 w-3/4 rounded-sm bg-line" />
-				</div>
+function PendingTrack() {
+	return (
+		<div className="flex w-64 animate-pulse items-center gap-3 rounded-lg bg-surface-elevated/60 p-2">
+			<div className="size-10 shrink-0 rounded-md bg-line" />
+			<div className="flex-1 space-y-2">
+				<div className="h-3 w-2/5 rounded-sm bg-line" />
+				<div className="h-3 w-3/4 rounded-sm bg-line" />
 			</div>
-		);
-	}
+		</div>
+	);
+}
 
+function Track({ track }: { track: NowPlayingTrack | null }) {
 	return (
 		<article className="flex w-64 items-center gap-3 rounded-lg bg-surface-elevated/60 p-2 pr-3">
 			<div className="flex size-10 shrink-0 items-center justify-center">
@@ -62,5 +62,19 @@ export function NowPlaying() {
 				/>
 			)}
 		</article>
+	);
+}
+
+export function NowPlaying({
+	track,
+}: {
+	track: Promise<NowPlayingTrack | null>;
+}) {
+	return (
+		<ErrorBoundary fallback={<Track track={null} />}>
+			<Await promise={track} fallback={<PendingTrack />}>
+				{(track) => <Track track={track} />}
+			</Await>
+		</ErrorBoundary>
 	);
 }

@@ -1,3 +1,11 @@
+/** Flattened track the footer widget renders. */
+export interface NowPlaying {
+	songName: string;
+	artists: string;
+	albumImage: string | undefined;
+	songUrl: string;
+}
+
 export interface SpotifyTokenResponse {
 	access_token: string;
 	token_type: string;

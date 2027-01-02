@@ -1,19 +1,12 @@
 import { env } from "#/env/env.server";
 import { SpotifyAuth } from "#/lib/spotify-auth.server";
-import type { SpotifyNowPlayingResponse } from "#/types/spotify";
+import type { NowPlaying, SpotifyNowPlayingResponse } from "#/types/spotify";
 
 const SPOTIFY_API = "https://api.spotify.com/v1";
 
 export type SpotifyApiClient = Awaited<
 	ReturnType<typeof createSpotifyApiClient>
 >;
-
-export interface NowPlaying {
-	songName: string;
-	artists: string;
-	albumImage: string | undefined;
-	songUrl: string;
-}
 
 export async function createSpotifyApiClient() {
 	// The footer widget is optional: without credentials, report that nothing is playing.

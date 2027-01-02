@@ -1,5 +1,5 @@
-import { AsyncBoundary } from "#/components/AsyncBoundary";
-import { useGitHubActivity } from "#/components/GitHubActivity/useGitHubActivity";
+import { Await } from "@tanstack/react-router";
+import { ErrorBoundary } from "#/components/ErrorBoundary";
 import { Marquee } from "#/components/Marquee";
 import { formatCompactCount, formatRelativeTime } from "#/lib/github/transform";
 import type { GitHubActivity } from "#/types/github";
@@ -93,8 +93,7 @@ function UnavailableTicker() {
 	);
 }
 
-function Ticker() {
-	const { data: activity } = useGitHubActivity();
+function Ticker({ activity }: { activity: GitHubActivity }) {
 	const items = buildTickerItems(activity);
 
 	if (items.length === 0) {
@@ -110,13 +109,16 @@ function Ticker() {
 	);
 }
 
-export function GitHubStatsTicker() {
+export function GitHubStatsTicker({
+	activity,
+}: {
+	activity: Promise<GitHubActivity>;
+}) {
 	return (
-		<AsyncBoundary
-			fallback={<PendingTicker />}
-			errorFallback={<UnavailableTicker />}
-		>
-			<Ticker />
-		</AsyncBoundary>
+		<ErrorBoundary fallback={<UnavailableTicker />}>
+			<Await promise={activity} fallback={<PendingTicker />}>
+				{(activity) => <Ticker activity={activity} />}
+			</Await>
+		</ErrorBoundary>
 	);
 }
