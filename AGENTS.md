@@ -36,8 +36,6 @@ Personal portfolio site for Alex Knipfer using TanStack Start.
 ## Stack
 
 - React 19 + TanStack Start / TanStack Router (file-based routes in `src/routes`)
-- TanStack Query (`@tanstack/react-query`) wired to the router via
-  `@tanstack/react-router-ssr-query` (see Data fetching)
 - Vite 8, Nitro (Vercel preset auto-detected on Vercel)
 - Tailwind CSS v4 (CSS-first config in `src/styles.css`, class-based dark mode)
 - Biome (lint + format), pnpm (Vitest is configured but the project keeps no unit tests)
@@ -61,7 +59,7 @@ src/
     experience.tsx       301 redirect to / (content moved to the home page)
     sitemap[.]xml.ts     GET /sitemap.xml (single URL)
   components/
-    GitHubActivity/      stats ticker + active repo rows (useGitHubActivity + queryOptions)
+    GitHubActivity/      stats ticker + active repo rows (loader promise + `<Await>`)
     NowPlaying/          footer "currently playing" widget
     ExperienceRow.tsx     static row for jobs/education
   lib/
@@ -83,36 +81,35 @@ Imports use `#/*` → `src/*` (package.json `imports`).
 
 ## Data fetching
 
-Always fetch through TanStack Query. Never fetch manually in `useEffect` (no
-`useEffect` + `useState` loading/error plumbing, no hand-rolled focus/refetch listeners).
+Fetch in a route loader and render the promise with `<Await>`. Never fetch manually in
+`useEffect` (no `useEffect` + `useState` loading/error plumbing, no hand-rolled focus/refetch
+listeners).
 
-- Server logic lives in a `createServerFn` (`src/lib/**/*.functions.ts`); call it from a
-  `queryFn`. Spotify server fns get an authorized client via
-  `.middleware([spotifyClientMiddleware])` and use `context.spotifyClient`; add new
-  Spotify endpoints as methods on `createSpotifyApiClient()`.
-- GitHub follows the same shape: `githubClientMiddleware` → `context.githubClient`, backed by
+- Server logic lives in a `createServerFn` (`src/lib/**/*.functions.ts`); a loader calls it and
+  returns the promise as a value (`loader: () => ({ data: getThing() })`). Not awaiting it
+  means the shell flushes first and the value streams into the HTML. Returning the promise
+  directly from the loader would block the render instead.
+- Components receive the promise as a prop and render
+  `<Await promise={data} fallback={<Pending />}>{(data) => …}</Await>`. `Await` wraps its
+  children in its own `Suspense` boundary (React 19 `use()`), so no outer `Suspense` is needed.
+  A rejection throws to the nearest error boundary — `src/components/ErrorBoundary.tsx` — which
+  is why each widget is wrapped in one: a failed fetch degrades that section, not the route.
+- Spotify and GitHub both follow this shape. Spotify server fns get an authorized client via
+  `.middleware([spotifyClientMiddleware])` and use `context.spotifyClient`; add new Spotify
+  endpoints as methods on `createSpotifyApiClient()`. The root route loader fetches now-playing
+  for the footer (a failing fetch is caught to `null`, which renders "Not currently playing").
+- GitHub uses `githubClientMiddleware` → `context.githubClient`, backed by
   `src/lib/github/github.server.ts` (REST for repos/user, GraphQL for contributions, 15-minute
   module cache, `Promise.allSettled` so a GraphQL failure only drops the contribution stats).
-  Filtering/formatting lives in `src/lib/github/transform.ts`. The home route's loader starts
-  the query without awaiting it (`void context.queryClient.query(options).catch(noop)`) and the
-  components read it with `useSuspenseQuery`, so the stats ticker and repo rows stream into the
-  HTML instead of blocking the shell. Each consumer sits in an `<AsyncBoundary>` (Suspense +
-  error boundary, `src/components/AsyncBoundary.tsx`) so a GitHub failure degrades that section
-  only. Because the rows are server-rendered, `formatRelativeTime` reads both clocks, so its
-  elements carry `suppressHydrationWarning`.
-- Define a `queryOptions(...)` object (key + `queryFn` + options) next to the hook that uses
-  it and export it, e.g. `nowPlayingQueryOptions` in
-  `src/components/NowPlaying/useNowPlaying.ts`. Reuse that object everywhere; don't
-  duplicate query keys.
-- Components read data with `useQuery` / `useSuspenseQuery`. Route loaders that need the data
-  up front call `context.queryClient.query(options)` (`ensureQueryData`/`prefetchQuery` are
-  deprecated in Query v5); fire-and-forget for streaming, return it to block rendering — the
-  root route is `createRootRouteWithContext<{ queryClient: QueryClient }>()`.
-- Writes use `useMutation` and invalidate the affected query keys.
-- `src/router.tsx` creates a fresh `QueryClient` per router (never module scope, so SSR
-  requests don't share cache) and calls `setupRouterSsrQueryIntegration`, which also
-  provides `QueryClientProvider` and SSR dehydration/hydration. Don't add another provider.
-- Query devtools are registered as a panel in the `TanStackDevtools` shell in `__root.tsx`.
+  Filtering/formatting lives in `src/lib/github/transform.ts`. The home route loader starts the
+  read and both consumers (`GitHubStatsTicker`, `ActiveRepos`) receive the same promise, so one
+  fetch serves both. Because the rows are server-rendered, `formatRelativeTime` reads both the
+  server and browser clocks, so its elements carry `suppressHydrationWarning`.
+- Loader data is route state: it is fetched once per loader run, not cached across navigations.
+  If a second consumer needs it outside the route tree, pass the promise down or move the
+  loader up — there is no external cache.
+- Server functions are the only privileged path; their outputs are serialized into the SSR
+  payload, so keep secrets out of return values.
 
 ## Environment variables
 
