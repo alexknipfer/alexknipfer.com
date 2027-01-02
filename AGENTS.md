@@ -93,16 +93,21 @@ Always fetch through TanStack Query. Never fetch manually in `useEffect` (no
 - GitHub follows the same shape: `githubClientMiddleware` → `context.githubClient`, backed by
   `src/lib/github/github.server.ts` (REST for repos/user, GraphQL for contributions, 15-minute
   module cache, `Promise.allSettled` so a GraphQL failure only drops the contribution stats).
-  Filtering/formatting lives in `src/lib/github/transform.ts`. The UI fetches it client-side
-  with `useQuery` (no loader prefetch) so SSR never depends on `GITHUB_TOKEN` and relative
-  dates are only formatted in the browser.
+  Filtering/formatting lives in `src/lib/github/transform.ts`. The home route's loader starts
+  the query without awaiting it (`void context.queryClient.query(options).catch(noop)`) and the
+  components read it with `useSuspenseQuery`, so the stats ticker and repo rows stream into the
+  HTML instead of blocking the shell. Each consumer sits in an `<AsyncBoundary>` (Suspense +
+  error boundary, `src/components/AsyncBoundary.tsx`) so a GitHub failure degrades that section
+  only. Because the rows are server-rendered, `formatRelativeTime` reads both clocks, so its
+  elements carry `suppressHydrationWarning`.
 - Define a `queryOptions(...)` object (key + `queryFn` + options) next to the hook that uses
   it and export it, e.g. `nowPlayingQueryOptions` in
   `src/components/NowPlaying/useNowPlaying.ts`. Reuse that object everywhere; don't
   duplicate query keys.
 - Components read data with `useQuery` / `useSuspenseQuery`. Route loaders that need the data
-  up front prefetch it with `context.queryClient.ensureQueryData(options)` — the root route
-  is `createRootRouteWithContext<{ queryClient: QueryClient }>()`.
+  up front call `context.queryClient.query(options)` (`ensureQueryData`/`prefetchQuery` are
+  deprecated in Query v5); fire-and-forget for streaming, return it to block rendering — the
+  root route is `createRootRouteWithContext<{ queryClient: QueryClient }>()`.
 - Writes use `useMutation` and invalidate the affected query keys.
 - `src/router.tsx` creates a fresh `QueryClient` per router (never module scope, so SSR
   requests don't share cache) and calls `setupRouterSsrQueryIntegration`, which also
